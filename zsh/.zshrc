@@ -1,15 +1,16 @@
-source "$XDG_CONFIG_HOME/zsh/aliases"
+source "$DOTFILES/zsh/aliases"
 
 setopt AUTO_PARAM_SLASH
 unsetopt CASE_GLOB
 
-autoload -Uz compinit; compinit
+autoload -Uz compinit
+compinit -D
 
 # Autocomplete hidden files
 _comp_options+=(globdots)
-source ~/src/dotfiles/zsh/external/completion.zsh
+source "$DOTFILES/zsh/external/completion.zsh"
 
-fpath=($ZDOTDIR/external $fpath)
+fpath=("$DOTFILES/zsh/external" "${fpath[@]}")
 
 autoload -Uz prompt_purification_setup; prompt_purification_setup
 
@@ -40,12 +41,12 @@ autoload -Uz edit-command-line
 zle -N edit-command-line
 bindkey -M vicmd v edit-command-line
 
-source ~/src/dotfiles/zsh/external/bd.zsh
-source $DOTFILES/zsh/scripts.sh
+source "$DOTFILES/zsh/external/bd.zsh"
+source "$DOTFILES/zsh/scripts.sh"
 
-if [ $(command -v "fzf") ]; then
-    source /usr/share/fzf/completion.zsh
-    source /usr/share/fzf/key-bindings.zsh
+if (( $+commands[fzf] )); then
+    [[ -r /usr/share/fzf/shell/completion.zsh ]] && source /usr/share/fzf/shell/completion.zsh
+    [[ -r /usr/share/fzf/shell/key-bindings.zsh ]] && source /usr/share/fzf/shell/key-bindings.zsh
 fi
 
 if [ "$(tty)" = "/dev/tty1" ];
@@ -56,12 +57,11 @@ fi
 export GOPATH=$HOME/go
 export PATH=$PATH:$GOPATH/bin
 
-source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+[[ -r /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && \
+    source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
-ftmuxp
+[[ -r $HOME/.cargo/env ]] && . "$HOME/.cargo/env"
 
-. "$HOME/.config/local/share/../bin/env"
-
-export NVM_DIR="$HOME/.config/nvm"
+export NVM_DIR="${NVM_DIR:-$XDG_CONFIG_HOME/nvm}"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion

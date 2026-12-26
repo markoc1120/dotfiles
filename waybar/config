@@ -12,7 +12,7 @@
         "disk",
         "cpu",
         "memory",
-        "backlight",
+        "backlight"
     ],
 
     "modules-center": [
@@ -94,7 +94,7 @@
         "format-ethernet": "󰈀 {ifname}",
         "format-disconnected" : "󰪎 No Connection",
         "tooltip": false,
-        "on-click": "kitty nmtui"
+        "on-click": "ghostty -e nmtui"
     },
 
     "disk": {

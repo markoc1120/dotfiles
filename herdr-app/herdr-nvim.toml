@@ -1,0 +1,3 @@
+[sidebar]
+# Files already takes a column; keep the editor from halving the shell widths again.
+position = "bottom"

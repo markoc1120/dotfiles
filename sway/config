@@ -1,9 +1,8 @@
 # Fonts
-font pango:Inconsolata Nerd Font 12
+font pango:Inconsolata Nerd Font Mono 12
 
 ## System stuff
   exec dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
-  exec pipewire
   exec autotiling -l 3
   exec mako
   exec wlsunset -l 56 -L 10 -t 2500 -T 6500
@@ -27,9 +26,8 @@ font pango:Inconsolata Nerd Font 12
 set $mod Mod4
 
 # Default apps
-set $term ghostty
 set $launcher rofi -show drun
-set $browser brave
+set $browser brave-browser
 
 # ###### Idle configuration #####
 
@@ -37,9 +35,10 @@ set $browser brave
 # your displays after another 300 seconds, and turn your screens back on when
 # resumed. It will also lock your screen before your computer goes to sleep.
 exec swayidle -w \
-        timeout 300 'bash ~/.config/sway/scripts/lock.sh' \
+        timeout 300 'swaylock -f' \
         timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
-        before-sleep 'bash ~/.config/sway/scripts/lock.sh'
+        lock 'swaylock -f' \
+        before-sleep 'swaylock -f'
 
 # # Prevent swayidle from locking screen if a browser is in fullscreen
 for_window [window_role="browser"] inhibit_idle fullscreen
@@ -47,7 +46,7 @@ for_window [window_role="browser"] inhibit_idle fullscreen
 ##### Display configuration #####
 
 # Set Wallpaper
-output * bg ~/.config/sway/wallpapers/bg_img.jpg fill
+output * bg wallpapers/bg_img.jpg fill
 
 ##### Input configuration #####
 
@@ -65,7 +64,7 @@ input type:keyboard {
 
 ##### Key bindings #####
 # Basics:
-    bindsym $mod+Return exec $term
+    bindsym $mod+Return exec swaymsg -q '[app_id="^herdr-app$"] focus' || env PATH="$HOME/.local/bin:$PATH" herdr-app
     bindsym $mod+CTRL+f exec $browser
     bindsym $mod+Shift+q kill
     bindsym $mod+Space exec $launcher
@@ -187,11 +186,7 @@ bindsym $mod+r mode "resize"
 # hovering mouse ain't activates panels
 focus_follows_mouse no
 
-# Power menu script  
-set $powermenu sh ~/.config/sway/scripts/powermenu.sh
-
-# Bind power menu to mod+BackSpace
-bindsym $mod+BackSpace exec $powermenu
+bindsym $mod+BackSpace exec sh "${XDG_CONFIG_HOME:-$HOME/.config}/sway/scripts/powermenu.sh"
 
 # Utilities:
     # Special keys to adjust volume via PulseAudio

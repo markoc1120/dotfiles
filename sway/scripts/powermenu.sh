@@ -1,11 +1,10 @@
 #!/bin/bash
 
-lockwall="sh ~/.config/sway/scripts/lock.sh"
-choice=$(echo -e "Lock\nLogout\nSuspend\nReboot\nShutdown" | rofi -dmenu)
+choice=$(printf 'Lock\nLogout\nSuspend\nReboot\nShutdown\n' | rofi -dmenu -p Power)
 
-case $choice in
+case "$choice" in
     "Lock")
-        eval $lockwall;;
+        loginctl lock-session ;;
     "Logout")
         swaymsg exit ;;
     "Suspend")
@@ -15,4 +14,3 @@ case $choice in
     "Shutdown")
         systemctl poweroff ;;
 esac
-

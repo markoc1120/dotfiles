@@ -1,0 +1,37 @@
+{
+  "global": {
+    "ctrl-space c": "tab.new",
+    "ctrl-space w": "tab.new",
+    "ctrl-space n": "tab.rename",
+    "ctrl-space shift-n": "space.rename",
+    "ctrl-space h": "pane.split:down",
+    "ctrl-space v": "pane.split:right",
+    "ctrl-space x": "mod.open:confirm-close-pane",
+    "ctrl-space f": "pane.zoom",
+    "ctrl-space z": "pane.zoom",
+    "ctrl-space [": "mod.open:copy-mode",
+    "cmd-e": "mod.open:herdr-nvim",
+    "cmd-o": "herdr-nvim.pick",
+    "ctrl-space 1": "tab.select:1",
+    "ctrl-space 2": "tab.select:2",
+    "ctrl-space 3": "tab.select:3",
+    "ctrl-space 4": "tab.select:4",
+    "ctrl-space 5": "tab.select:5",
+    "ctrl-space 6": "tab.select:6",
+    "ctrl-space 7": "tab.select:7",
+    "ctrl-space 8": "tab.select:8",
+    "ctrl-space 9": "tab.select:9",
+    "ctrl-h": "pane.go:left",
+    "ctrl-j": "pane.go:down",
+    "ctrl-k": "pane.go:up",
+    "ctrl-l": "pane.go:right",
+    "alt-j": "tab.prev",
+    "alt-k": "tab.next"
+  },
+  "layout": {
+    "ctrl-space d": "workflow-tabs.diff",
+    "ctrl-space u": "workflow-tabs.usage",
+    "ctrl-space i": "workflow-tabs.files",
+    "ctrl-space o": "workflow-tabs.changes"
+  }
+}

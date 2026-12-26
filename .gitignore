@@ -1,1 +1,4 @@
-tmuxp_local/
+/zsh/.zhistory
+/zsh/.zhistory.*
+/zsh/.zcompdump
+/zsh/.zcompdump.*

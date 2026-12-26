@@ -1,0 +1,2 @@
+# Loaded by Fedora's /usr/bin/start-sway before the compositor starts.
+PATH="$HOME/.local/bin:$PATH"
