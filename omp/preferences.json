@@ -1,0 +1,24 @@
+{
+  "modelRoles": { "default": "openai-codex/gpt-6.2-sol:high" },
+  "theme.dark": "dark-tokyo-night",
+  "theme.light": "light-tokyo-night",
+  "symbolPreset": "ascii",
+  "composer.shape": "pi",
+  "composer.tokenRate": true,
+  "composer.providerIcon": true,
+  "statusLine.preset": "custom",
+  "statusLine.contextLine": "embedded",
+  "statusLine.sessionAccent": true,
+  "statusLine.compactThinkingLevel": false,
+  "statusLine.leftSegments": ["pi", "vim", "model", "mode", "collab", "stream", "path", "git", "pr", "context_pct", "cost"],
+  "statusLine.rightSegments": ["usage"],
+  "statusLine.segmentOptions": {
+    "model": { "showThinkingLevel": true },
+    "path": { "abbreviate": true, "maxLength": 40, "stripWorkPrefix": true },
+    "git": { "showBranch": true, "showStaged": true, "showUnstaged": true, "showUntracked": true }
+  },
+  "display.toolActivity": "concise",
+  "display.cacheMissMarker": true,
+  "update.auto": false,
+  "hideThinkingBlock": true
+}

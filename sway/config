@@ -221,7 +221,7 @@ client.unfocused $inactive_border $inactive_border $inactive_border $inactive_bo
 
 ## User Programs
 # start initial programs
-  exec ghostty
+  exec swaymsg -q '[app_id="^herdr-app$"] focus' || env PATH="$HOME/.local/bin:$PATH" herdr-app
   exec discord-canary &
   # exec bitwarden &
   # exec thunderbird &

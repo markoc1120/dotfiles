@@ -3,7 +3,7 @@ import { h_flex } from "gpui-base";
 import { checking, layout, nextCommand, shared, spaces, theme } from "herdr";
 import Tabs from "./upstream.js";
 import { findNode } from "./sidebar.js";
-import { openWorkingDiff } from "./git-diff-open.js";
+import { toggleWorkingDiff } from "./git-diff-open.js";
 
 function shownPanel(panel, body) {
     return panel && !panel.hidden ? body?.active ?? null : null;
@@ -16,7 +16,7 @@ export default class WorkflowTabs extends Tabs {
         cx.spawn(async (cx) => {
             for (;;) {
                 const id = await nextCommand();
-                if (id === "diff") await openWorkingDiff();
+                if (id === "diff") await toggleWorkingDiff(cx);
                 else if (id === "usage" || ((id === "files" || id === "changes") &&
                     (shared("workspace.panels") ?? ["files", "changes"]).includes(id))) {
                     this.togglePanel(id, cx);

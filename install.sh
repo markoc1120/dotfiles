@@ -2,7 +2,7 @@
 set -euo pipefail
 
 case ${1:-} in
-    -h|--help) echo 'Usage: ./install.sh  # link dotfiles and configure an existing Herdr App profile'; exit 0 ;;
+    -h|--help) echo 'Usage: ./install.sh  # link dotfiles and configure existing Herdr App and omp profiles'; exit 0 ;;
 esac
 [[ $# == 0 && $OSTYPE == linux* && $EUID != 0 && ${HOME:-} == /* ]] || {
     echo 'Run ./install.sh as a regular Linux user.' >&2
@@ -79,7 +79,7 @@ export HERDR_APP_HOME=${HERDR_APP_HOME:-$XDG_CONFIG_HOME/herdr-app}
 config=$DOTFILES/herdr-app
 mods=$HERDR_APP_HOME/mods
 layouts=$HERDR_APP_HOME/layouts
-for bin in herdr-app jq; do
+for bin in herdr-app omp jq; do
     command -v "$bin" >/dev/null || { echo "Required: $bin" >&2; exit 1; }
 done
 [[ -f $layouts/main.json ]] || { echo 'Open Herdr App once to initialize its profile.' >&2; exit 1; }
@@ -188,3 +188,9 @@ if [[ -f $work/shared.json ]]; then
 elif [[ $layout != "$active" ]]; then
     herdr-app do layout.switch --name "$layout" >/dev/null
 fi
+
+#######
+# omp #
+#######
+
+"$DOTFILES/omp/setup.sh"
