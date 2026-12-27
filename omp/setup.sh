@@ -33,12 +33,10 @@ PLUGINS
 
 script=$(realpath -e -- "${BASH_SOURCE[0]}")
 config=${script%/*}
+checkout=${config%/*}
+source "$checkout/link.sh"
 agent_dir=$(omp config path)
-rules=$config/RULES.md
-if [[ ! $rules -ef $agent_dir/RULES.md ]]; then
-    mkdir -p -- "$agent_dir"
-    ln -sT -- "$rules" "$agent_dir/RULES.md"
-fi
+force_link "$config/RULES.md" "$agent_dir/RULES.md" "$checkout"
 
 # omp needs full palettes; fetch the upstream definitions once, only for missing variants.
 themes=$agent_dir/themes

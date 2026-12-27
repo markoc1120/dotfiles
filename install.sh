@@ -11,6 +11,7 @@ esac
 
 DOTFILES=$(realpath -e -- "${BASH_SOURCE[0]}")
 DOTFILES=${DOTFILES%/*}
+source "$DOTFILES/link.sh"
 XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-$HOME/.config}
 XDG_DATA_HOME=${XDG_DATA_HOME:-$HOME/.local/share}
 [[ $XDG_CONFIG_HOME == /* && $XDG_DATA_HOME == /* ]] || {
@@ -18,21 +19,12 @@ XDG_DATA_HOME=${XDG_DATA_HOME:-$HOME/.local/share}
     exit 1
 }
 
-# Check all links before making any changes.
+# Check sources before making any changes.
 sources=()
 targets=()
 plan_link() {
-    local source=$1 target=$2 parent=$2
+    local source=$1 target=$2
     [[ -e $source ]] || { printf 'Missing: %s\n' "$source" >&2; exit 1; }
-    [[ $source -ef $target ]] && return 0
-    while [[ ! -e $parent && ! -L $parent ]]; do
-        parent=${parent%/*}
-        parent=${parent:-/}
-    done
-    if [[ $parent == "$target" || ! -d $parent ]]; then
-        printf 'Move this out of the way first: %s\n' "$parent" >&2
-        exit 1
-    fi
     sources+=("$source")
     targets+=("$target")
 }
@@ -146,9 +138,7 @@ if [[ -z $online && $layout != "$active" ]]; then
 fi
 
 for i in "${!targets[@]}"; do
-    target=${targets[i]}
-    mkdir -p -- "${target%/*}"
-    ln -sT -- "${sources[i]}" "$target"
+    force_link "${sources[i]}" "${targets[i]}" "$DOTFILES"
 done
 
 write_config() {
