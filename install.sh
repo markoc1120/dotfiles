@@ -52,6 +52,7 @@ done
 
 plan_link "$DOTFILES/git/config" "$XDG_CONFIG_HOME/git/config"
 plan_link "$DOTFILES/herdr-app/herdr-nvim.toml" "$XDG_CONFIG_HOME/herdr-nvim/config.toml"
+plan_link "$DOTFILES/herdr-app/herdr-compass" "$HOME/.local/bin/herdr-compass"
 
 #########
 # Fonts #
@@ -71,7 +72,7 @@ export HERDR_APP_HOME=${HERDR_APP_HOME:-$XDG_CONFIG_HOME/herdr-app}
 config=$DOTFILES/herdr-app
 mods=$HERDR_APP_HOME/mods
 layouts=$HERDR_APP_HOME/layouts
-for bin in herdr-app omp jq; do
+for bin in herdr-app omp jq python3 git; do
     command -v "$bin" >/dev/null || { echo "Required: $bin" >&2; exit 1; }
 done
 [[ -f $layouts/main.json ]] || { echo 'Open Herdr App once to initialize its profile.' >&2; exit 1; }
@@ -141,6 +142,7 @@ for i in "${!targets[@]}"; do
     force_link "${sources[i]}" "${targets[i]}" "$DOTFILES"
 done
 
+# Herdr's runtime mods import files from the installed profile; its JSON is merged above.
 write_config() {
     local source=$1 dest=$2
     if [[ -f $dest ]] && cmp -s -- "$source" "$dest"; then return 0; fi
@@ -148,7 +150,7 @@ write_config() {
     mv -T -- "$work/config" "$dest"
 }
 
-mkdir -p -- "$mods"/{workflow-tabs,confirm-close-pane}
+mkdir -p -- "$mods"/{workflow-tabs,confirm-close-pane,herdr-compass}
 write_config "$mods/sheet-tabs/main.js" "$mods/workflow-tabs/upstream.js"
 write_config "$mods/sheet-tabs/sidebar.js" "$mods/workflow-tabs/sidebar.js"
 write_config "$mods/sheet-tabs/mod.json" "$mods/workflow-tabs/mod.json"
@@ -156,6 +158,9 @@ for mod in workflow-tabs confirm-close-pane; do
     for file in "$config/mods/$mod/"*; do
         write_config "$file" "$mods/$mod/${file##*/}"
     done
+done
+for file in main.js mod.json compass.svg; do
+    write_config "$config/mods/herdr-compass/$file" "$mods/herdr-compass/$file"
 done
 [[ -f $mods/git-diff/upstream.js ]] || write_config "$mods/git-diff/main.js" "$mods/git-diff/upstream.js"
 write_config "$config/mods/git-diff/main.js" "$mods/git-diff/main.js"

@@ -33,6 +33,7 @@
     "alt-k": "tab.next"
   },
   "layout": {
+    "ctrl-space space": "workflow-tabs.compass",
     "ctrl-space d": "workflow-tabs.diff",
     "ctrl-space u": "workflow-tabs.usage",
     "ctrl-space i": "workflow-tabs.files",

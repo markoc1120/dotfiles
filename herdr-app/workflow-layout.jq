@@ -4,8 +4,8 @@ def workflow_tabs: [.. | objects | select(.id? == "tabs") | .content.mod];
 
 if (workflow_tabs | IN(["sheet-tabs"], ["dotfiles-sheet-tabs"], ["workflow-tabs"])) and
    any(.. | objects; .id? == "sidebar" and .type? == "column") and
-   ([.. | objects | select(.id? == "panel-body" and .type? == "stack") | [.children[].id]] |
-     IN([["files", "changes"]], [["files", "changes", "usage"]]))
+   any(.. | objects; .id? == "panel-body" and .type? == "stack" and
+       ([.children[].id] | index("files") != null and index("changes") != null))
 then . else error("expected a Herdr sheet layout with Files and Changes") end
 | ($spaces == "spaces-sidebar") as $inline_stats
 | (block("machine-stats"; "machine-stats") |
@@ -17,13 +17,19 @@ then . else error("expected a Herdr sheet layout with Files and Changes") end
     elif .id? == "agents" then .content = {mod: "mark-agents-unread"}
     elif .id? == "sidebar" and all(.children[]; .id != "machine-stats") then .children += [$stats]
     elif .id? == "machine-stats" then $stats
+    # The tabs mod gives main a fixed width; its clip gives way to the panel, so terminals never resize.
+    elif .id? == "sheet" then .children |= map(
+        if .id == "main" then {id: "main-clip", type: "row", resizable: false, children: [.]} else . end)
+    elif .id? == "panel" then .max = 10000
     elif .id? == "panel-body" then
         .children |= (map(
             if .id == "files" and .content.mod == "herdr-nvim" then
                 .content = (.content.props.replaces // {mod: "files", props: {bare: true}})
             elif .id == "changes" then .content = {mod: "git-panel"}
+            elif .id == "compass" then block("compass"; "herdr-compass")
             else . end
-        ) | if all(.[]; .id != "usage") then . + [block("usage"; "agent-usage")] else . end)
+        ) | if all(.[]; .id != "usage") then . + [block("usage"; "agent-usage")] else . end
+          | if all(.[]; .id != "compass") then . + [block("compass"; "herdr-compass")] else . end)
     else . end)
 | .options.machine_stats //= {kind: "switch", label: "Machine stats", default: true}
 | if $inline_stats then del(.options.machine_stats.set.off["machine-stats"])

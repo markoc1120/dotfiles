@@ -1,6 +1,6 @@
 import { exec, focused, notify, panes, run, setShared, spaces } from "herdr";
 
-export async function toggleWorkingDiff(cx) {
+export async function toggleWorkingDiff() {
     const focus = focused();
     const tab = focus?.tab;
     if (!tab) return;
@@ -31,16 +31,16 @@ export async function toggleWorkingDiff(cx) {
     const now = focused();
     if (now?.tab !== tab) return;
     const here = panes().filter(pane => pane.tab === tab);
-    let diff = here.find(pane => pane.mod === "git-diff");
+    const diff = here.find(pane => pane.mod === "git-diff");
     const beside = here.find(pane => pane.pane === now.pane) ?? here[0];
     if (!beside) return;
 
     setShared("git-diff.open", { tab, on, root, source: { kind: "work" }, at: Date.now() });
     if (!diff) {
         run("pane.split", { pane: beside.pane, direction: "right", mod: "git-diff", props: { tab } });
-        // Herdr applies run() after this turn; look up the new pane before zooming it.
-        await cx.sleep(0);
-        diff = panes().find(pane => pane.tab === tab && pane.mod === "git-diff");
+        // Same turn as the split, so the half-width pane is never drawn. No id: zooms the focused new pane.
+        run("pane.zoom");
+        return;
     }
-    if (diff && !diff.zoomed) run("pane.zoom", { pane: diff.pane });
+    if (!diff.zoomed) run("pane.zoom", { pane: diff.pane });
 }
