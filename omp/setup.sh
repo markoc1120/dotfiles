@@ -60,6 +60,31 @@ dark-tokyo-night #26365a
 light-tokyo-night #bbcbff
 THEMES
 
+# Refresh managed servers while preserving unrelated servers and local enable/disable choices.
+(
+    mcp=$(realpath -- "$agent_dir/mcp.json")
+    current=/dev/null legacy=/dev/null
+    [[ ! -e $mcp ]] || current=$mcp
+    [[ ! -e $agent_dir/.mcp.json ]] || legacy=$agent_dir/.mcp.json
+    merged=$(jq -n --slurpfile local "$current" --slurpfile legacy "$legacy" --slurpfile managed "$config/mcp.json" '
+        ($local[0] // {}) as $config
+        | (($legacy[0].mcpServers // {}) + ($config.mcpServers // {})) as $existing
+        | ($managed[0].mcpServers | with_entries(
+            .key as $name
+            | if $existing[$name] | has("enabled")? then .value.enabled = $existing[$name].enabled else . end
+        )) as $servers
+        | $config
+        | .mcpServers = ((.mcpServers // {}) + $servers)
+        | select(. != $config)
+    ')
+    if [[ -n $merged ]]; then
+        temp=$(mktemp -- "${mcp%/*}/.mcp.XXXXXXXX")
+        trap 'rm -f -- "$temp"' EXIT
+        printf '%s\n' "$merged" > "$temp"
+        mv -T -- "$temp" "$mcp"
+    fi
+)
+
 # Merge tracked record entries without replacing unrelated profile entries.
 changes=$(omp config list --scope global --json | jq -r --slurpfile preferences "$config/preferences.json" '
     map_values(.value) as $current

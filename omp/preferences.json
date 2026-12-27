@@ -10,6 +10,7 @@
   "statusLine.contextLine": "embedded",
   "statusLine.sessionAccent": true,
   "statusLine.compactThinkingLevel": false,
+  "statusLine.showHookStatus": false,
   "statusLine.leftSegments": ["pi", "vim", "model", "mode", "collab", "stream", "path", "git", "pr", "context_pct", "cost"],
   "statusLine.rightSegments": ["usage"],
   "statusLine.segmentOptions": {

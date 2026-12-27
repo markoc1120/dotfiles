@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "context7": { "type": "http", "url": "https://mcp.context7.com/mcp" },
+    "grep": { "type": "http", "url": "https://mcp.grep.app" },
+    "javadocs": { "type": "http", "url": "https://www.javadocs.dev/mcp" },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": { "Authorization": "!rbw unlocked >/dev/null 2>&1 && token=$(rbw get github-pat </dev/null) && [ -n \"$token\" ] && printf 'Bearer %s' \"$token\"" }
+    }
+  }
+}
