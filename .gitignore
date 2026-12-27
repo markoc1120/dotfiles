@@ -2,5 +2,6 @@
 /zsh/.zhistory.*
 /zsh/.zcompdump
 /zsh/.zcompdump.*
+/IDEAS.md
 /herdr-app/mods/*/gpui-kit.d.ts
 /herdr-app/mods/*/jsconfig.json

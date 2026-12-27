@@ -2,7 +2,7 @@
 set -euo pipefail
 
 export PATH="$HOME/.local/bin:$PATH"
-for bin in omp jq; do
+for bin in omp jq rtk; do
     command -v "$bin" >/dev/null || { echo "Required: $bin" >&2; exit 1; }
 done
 
@@ -37,6 +37,7 @@ checkout=${config%/*}
 source "$checkout/link.sh"
 agent_dir=$(omp config path)
 force_link "$config/RULES.md" "$agent_dir/RULES.md" "$checkout"
+rtk init -g --agent omp </dev/null >/dev/null
 
 # omp needs full palettes; fetch the upstream definitions once, only for missing variants.
 themes=$agent_dir/themes

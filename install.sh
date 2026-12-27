@@ -72,7 +72,7 @@ export HERDR_APP_HOME=${HERDR_APP_HOME:-$XDG_CONFIG_HOME/herdr-app}
 config=$DOTFILES/herdr-app
 mods=$HERDR_APP_HOME/mods
 layouts=$HERDR_APP_HOME/layouts
-for bin in herdr-app omp jq python3 git; do
+for bin in herdr-app omp jq rtk python3 git; do
     command -v "$bin" >/dev/null || { echo "Required: $bin" >&2; exit 1; }
 done
 [[ -f $layouts/main.json ]] || { echo 'Open Herdr App once to initialize its profile.' >&2; exit 1; }
