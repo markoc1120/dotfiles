@@ -1,5 +1,6 @@
 {
   "place": "none",
   "title": "Compass",
-  "focusable": true
+  "focusable": true,
+  "overlay": { "kind": "window", "width": 760, "height": 0.8 }
 }

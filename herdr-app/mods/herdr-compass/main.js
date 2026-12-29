@@ -1,6 +1,9 @@
 import { View, div } from "gpui-kit";
 import { Input, InputState } from "gpui-base";
-import { checking, exec, home, nextCommand, run, spaces, theme, watchFolder } from "herdr";
+import { checking, closeOverlay, exec, home, nextCommand, props, spaces, theme, watchFolder } from "herdr";
+
+// Set while the Compass window is open. All mods share one VM, so workflow-tabs can see it.
+const OPEN = Symbol.for("herdr-compass.open");
 
 const VIEWS = [["today", "Tasks"], ["review", "Review"], ["month", "Month"]];
 const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
@@ -62,17 +65,44 @@ export default class Compass extends View {
     this.editInput.on("submit", (_e, cx) => this.finishEdit(cx));
     this.editInput.on("blur", (_e, cx) => this.finishEdit(cx, false));
     if (checking()) return;
-    this.reload(cx, true);
+    this.overlay = props()?.overlay;
+    if (this.overlay) {
+      globalThis[OPEN] = true;
+      this.handle.focus();
+    }
+    this.reload(cx, true, Boolean(this.overlay));
     cx.spawn(async cx => {
       for (;;) {
         const command = await nextCommand();
-        if (command === "add-task") this.show("today", null, cx, true);
+        if (command === "leave") this.leave(cx);
         else if (command === "focus") this.handle.focus();
       }
     });
   }
 
+  working() {
+    return this.busy || this.pushing || this.toggles.size > 0;
+  }
+
+  // Closing ends this view, and with it the reply, change or push it is still waiting for.
+  leave(cx) {
+    if (!this.overlay) return;
+    this.finishEdit(cx);
+    if (this.leaving || !this.working()) {
+      closeOverlay(this.overlay);
+      return;
+    }
+    this.leaving = true;
+    this.notice = "Finishing up, then closing. Press Esc again to close now.";
+    cx.notify();
+  }
+
+  settle() {
+    if (this.leaving && !this.working()) closeOverlay(this.overlay);
+  }
+
   close() {
+    if (this.overlay) globalThis[OPEN] = false;
     if (!checking()) this.retainInputs();
     this.watch?.cancel();
     this.watched = null;
@@ -193,10 +223,10 @@ export default class Compass extends View {
     });
   }
 
-  show(view, key, cx, focusTask = false) {
+  show(view, key, cx) {
     this.finishEdit(cx);
     const oldKey = this.view === "month" ? this.month : this.date;
-    if (this.view === view && oldKey === key && this.record && !focusTask) return;
+    if (this.view === view && oldKey === key && this.record) return;
     const sameDay = this.view !== "month" && view !== "month" && this.date === key && this.record?.date;
     this.view = view;
     if (view === "month") this.month = key;
@@ -206,7 +236,7 @@ export default class Compass extends View {
       this.retainInputs();
       this.record = null;
     }
-    this.reload(cx, false, focusTask);
+    this.reload(cx);
   }
 
   job(cx, action, day = this.record) {
@@ -220,10 +250,12 @@ export default class Compass extends View {
       } catch (error) {
         if (error.code === 2 && this.record?.date === day?.date) this.reload(cx);
         this.notice = error.message;
+        this.leaving = false;
       } finally {
         this.busy = false;
         this.saveToggles(cx);
         this.refreshChanged(cx);
+        this.settle();
         cx.notify();
       }
     });
@@ -247,8 +279,10 @@ export default class Compass extends View {
         }
       } catch (error) {
         this.notice = error.message;
+        this.leaving = false;
       } finally {
         this.pushing = false;
+        this.settle();
         cx.notify();
       }
     });
@@ -329,7 +363,7 @@ export default class Compass extends View {
     const { item, field, kind, day } = this.editing;
     const value = this.editInput.value().trim();
     this.editing = null;
-    if (blur) this.editInput.blur();
+    if (blur) this.handle.focus();
     cx.notify();
     if (value === (item[field] ?? "")) {
       this.refreshChanged(cx);
@@ -430,9 +464,18 @@ export default class Compass extends View {
 
   button(id, label, action, { active = false, compact = false } = {}) {
     const t = theme();
-    return div().id(id).cursor_pointer().rounded(6).px(compact ? 7 : 10).py(compact ? 4 : 6).text_size(compact ? 10 : 12)
-      .bg(active ? t.selected : t.surface).text_color(active ? t.foreground : t.muted)
+    return div().id(id).cursor_pointer().rounded(7).px(compact ? 8 : 10).py(compact ? 4 : 6).text_size(compact ? 11 : 12)
+      .bg(active ? t.selected : t.raised).text_color(t.foreground)
       .hover(style => style.bg(t.hover)).on_click(action).child(label);
+  }
+
+  // The header and its tabs look like Agent Usage's, which opens in the same kind of window.
+  tab(view, label) {
+    const t = theme();
+    const on = this.view === view;
+    return div().id(`nav-${view}`).h(22).px(8).flex().items_center().rounded(5).text_size(12).cursor_pointer()
+      .bg(on ? t.raised : t.background).border(1).border_color(on ? t.border : t.background).text_color(on ? t.foreground : t.muted)
+      .on_click((_e, cx) => this.show(view, view === "month" ? this.month : this.date, cx)).child(label);
   }
 
   input(state, label, inline = false) {
@@ -622,14 +665,17 @@ export default class Compass extends View {
       : !record ? null : this.view === "month" ? this.renderMonth(record)
         : this.view === "review" ? this.renderReview(record) : this.renderToday(record);
     return div().size_full().bg(t.background).text_color(t.foreground).flex().flex_col().track_focus(this.handle)
-      .child(div().px(9).py(7).border_b(1).border_color(t.border).flex().flex_wrap().items_center().justify_between().gap(4)
-        .child(div().text_size(12).font_semibold().child("Compass"))
-        .child(div().flex().items_center().gap(3)
-          .children(VIEWS.map(([view, label]) => this.button(`nav-${view}`, label, (_e, cx) => this.show(view, view === "month" ? this.month : this.date, cx),
-            { active: this.view === view, compact: true })))
-          .child(this.button("fullscreen", "⛶", () => run("workflow-tabs.compass-full"), { compact: true })
-            .tooltip("Maximize or restore Compass"))))
-      .child(div().flex_1().min_h(0).overflow_y_scroll().p(10).child(div().max_w(1100).self_center().w_full().flex().flex_col().gap(8)
+      .on_key_down((e, cx) => {
+        if (e.key !== "escape" || !this.overlay) return;
+        cx.stop_propagation();
+        if (this.editing) this.finishEdit(cx);
+        else this.leave(cx);
+      })
+      .child(div().h(42).flex_none().px(14).border_b(1).border_color(t.border).flex().items_center().justify_between()
+        .child(div().text_size(13).font_semibold().child("Compass"))
+        .child(div().flex().items_center().p(2).gap(2).rounded(7).bg(t.chrome).children(VIEWS.map(([view, label]) => this.tab(view, label)))))
+      // Only the header drags the window.
+      .child(div().flex_1().min_h(0).overflow_y_scroll().px(14).py(10).on_mouse_down("left", (_e, cx) => cx.stop_propagation()).child(div().max_w(1100).self_center().w_full().flex().flex_col().gap(8)
         .child(div().flex().items_center().gap(5)
           .child(this.button("refresh", "Refresh", (_e, cx) => {
             this.finishEdit(cx);

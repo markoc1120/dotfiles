@@ -150,16 +150,20 @@ write_config() {
     mv -T -- "$work/config" "$dest"
 }
 
-mkdir -p -- "$mods"/{workflow-tabs,confirm-close-pane,herdr-compass}
+mkdir -p -- "$mods"/{workflow-tabs,confirm-close-pane,usage-window,herdr-compass}
 write_config "$mods/sheet-tabs/main.js" "$mods/workflow-tabs/upstream.js"
 write_config "$mods/sheet-tabs/sidebar.js" "$mods/workflow-tabs/sidebar.js"
 write_config "$mods/sheet-tabs/mod.json" "$mods/workflow-tabs/mod.json"
-for mod in workflow-tabs confirm-close-pane; do
+write_config "$mods/agent-usage/main.js" "$mods/usage-window/upstream.js"
+for file in layout-visibility.js model.js; do
+    write_config "$mods/agent-usage/$file" "$mods/usage-window/$file"
+done
+for mod in workflow-tabs confirm-close-pane usage-window; do
     for file in "$config/mods/$mod/"*; do
         write_config "$file" "$mods/$mod/${file##*/}"
     done
 done
-for file in main.js mod.json compass.svg; do
+for file in main.js mod.json; do
     write_config "$config/mods/herdr-compass/$file" "$mods/herdr-compass/$file"
 done
 [[ -f $mods/git-diff/upstream.js ]] || write_config "$mods/git-diff/main.js" "$mods/git-diff/upstream.js"

@@ -20,16 +20,14 @@ then . else error("expected a Herdr sheet layout with Files and Changes") end
     # The tabs mod gives main a fixed width; its clip gives way to the panel, so terminals never resize.
     elif .id? == "sheet" then .children |= map(
         if .id == "main" then {id: "main-clip", type: "row", resizable: false, children: [.]} else . end)
-    elif .id? == "panel" then .max = 10000
+    # Compass and Usage open as windows; earlier versions kept them here.
     elif .id? == "panel-body" then
-        .children |= (map(
+        .children |= map(select(.id | IN("usage", "compass") | not) |
             if .id == "files" and .content.mod == "herdr-nvim" then
                 .content = (.content.props.replaces // {mod: "files", props: {bare: true}})
             elif .id == "changes" then .content = {mod: "git-panel"}
-            elif .id == "compass" then block("compass"; "herdr-compass")
-            else . end
-        ) | if all(.[]; .id != "usage") then . + [block("usage"; "agent-usage")] else . end
-          | if all(.[]; .id != "compass") then . + [block("compass"; "herdr-compass")] else . end)
+            else . end)
+        | if .active | IN("usage", "compass") then .active = "files" else . end
     else . end)
 | .options.machine_stats //= {kind: "switch", label: "Machine stats", default: true}
 | if $inline_stats then del(.options.machine_stats.set.off["machine-stats"])
