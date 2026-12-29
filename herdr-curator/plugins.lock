@@ -17,10 +17,16 @@ path = "copy-mode/mods/copy-mode"
 commit = "b1ceda7503bf470b86b5288a27e0d33a0f397c7e"
 
 [[mod]]
+id = "file-editor"
+source = "markoc1120/herdr-workflow"
+path = "mods/file-editor"
+commit = "44223516baf663bcbeb23f98672ec3b24e544bbc"
+
+[[mod]]
 id = "git-diff"
 source = "markoc1120/herdr-workflow"
 path = "mods/git-diff"
-commit = "bcc4a9e66e4f5d7ca9672cf89344cfb485164472"
+commit = "44223516baf663bcbeb23f98672ec3b24e544bbc"
 
 [[mod]]
 id = "git-panel"
@@ -33,6 +39,18 @@ id = "herdr-compass"
 source = "markoc1120/herdr-compass"
 path = "mods/herdr-compass"
 commit = "7a520552e0656898b13fe8d88278e3753580c789"
+
+[[mod]]
+id = "herdr-nvim"
+source = "ChmaraX/herdr-nvim"
+path = ""
+commit = "3c0fe1281c4983d29c92aa6f0973f765da0cc13a"
+
+[[mod]]
+id = "herdr-nvim-header"
+source = "ChmaraX/herdr-nvim"
+path = ""
+commit = "3c0fe1281c4983d29c92aa6f0973f765da0cc13a"
 
 [[mod]]
 id = "mark-agents-unread"

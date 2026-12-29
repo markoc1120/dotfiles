@@ -68,7 +68,7 @@ done
 #############
 
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
-curator=28fac82e11
+curator=524b680265
 export HERDR_APP_HOME=${HERDR_APP_HOME:-$XDG_CONFIG_HOME/herdr-app}
 config=$DOTFILES/herdr-app
 mods=$HERDR_APP_HOME/mods
@@ -89,12 +89,20 @@ command -v herdr-curator >/dev/null ||
 herdr-curator sync
 force_link "$mods/herdr-compass/herdr-compass" "$HOME/.local/bin/herdr-compass" "$DOTFILES"
 
-# herdr-nvim and usagebar have installers of their own.
+# usagebar's own installer builds it with Go and adds mods we do not use, so take only its program.
+usagebar=$mods/agent-usage/usagebar-linux
+if [[ ! -x $usagebar && -d ${usagebar%/*} && $(uname -sm) == 'Linux x86_64' ]] && ! command -v usagebar >/dev/null; then
+    curl -fsSL -o "$usagebar.new" https://github.com/senna-lang/herdr-agent-usage/releases/download/v0.5.33/usagebar-linux-amd64
+    echo "42ee7e9377c69b3d7955e6170047f8fa1f5a96ee04bed1944bf63425a90a6554  $usagebar.new" | sha256sum --check --quiet
+    chmod +x "$usagebar.new"
+    mv "$usagebar.new" "$usagebar"
+fi
+
 missing=()
 for mod in workflow-tabs confirm-close-pane usage-window git-diff herdr-compass git-panel agent-usage mark-agents-unread copy-mode herdr-nvim; do
     [[ -f $mods/$mod/main.js ]] || missing+=("$mod")
 done
-[[ -x $mods/agent-usage/usagebar-linux ]] || command -v usagebar >/dev/null || missing+=(usagebar)
+[[ -x $usagebar ]] || command -v usagebar >/dev/null || missing+=(usagebar)
 if ((${#missing[@]})); then
     printf 'Herdr prerequisites missing: %s\n' "${missing[*]}" >&2
     exit 1
@@ -117,7 +125,7 @@ base=$layouts/$active.json
 spaces=sheet-side
 [[ ! -f $mods/spaces-sidebar/main.js ]] || spaces=spaces-sidebar
 if [[ $active == main || ! -f $base ]] ||
-   ! jq -e 'any(.. | objects; .id? == "tabs" and (.content.mod | IN("sheet-tabs", "dotfiles-sheet-tabs", "workflow-tabs")))' "$base" >/dev/null; then
+   ! jq -e 'any(.. | objects; .id? == "tabs" and (.content.mod | IN("sheet-tabs", "workflow-tabs")))' "$base" >/dev/null; then
     layout=workflow
     base=$layouts/workflow.json
     [[ -f $base ]] || base=$layouts/main.json

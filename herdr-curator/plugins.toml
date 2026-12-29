@@ -4,7 +4,7 @@ mods = ["curator"]
 
 [[plugin]]
 source = "markoc1120/herdr-workflow"
-mods = ["workflow-tabs", "confirm-close-pane", "usage-window", "git-diff"]
+mods = ["workflow-tabs", "confirm-close-pane", "usage-window", "git-diff", "file-editor"]
 
 [[plugin]]
 source = "markoc1120/herdr-compass"
@@ -21,3 +21,9 @@ mods = ["agent-usage"]
 [[plugin]]
 source = "shreshthkapai/herdr-copy-mode"
 mods = ["copy-mode"]
+
+[[plugin]]
+source = "ChmaraX/herdr-nvim"
+ref = "v1.4.0"
+mods = ["herdr-nvim", "herdr-nvim-header"]
+install = "sh install.sh --app --version v1.4.0"
