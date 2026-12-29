@@ -1,0 +1,65 @@
+[[mod]]
+id = "agent-usage"
+source = "senna-lang/herdr-agent-usage"
+path = "app/mods/agent-usage"
+commit = "0f42163467ff80f463e4596ef536ecc673f7a331"
+
+[[mod]]
+id = "confirm-close-pane"
+source = "markoc1120/herdr-workflow"
+path = "mods/confirm-close-pane"
+commit = "bcc4a9e66e4f5d7ca9672cf89344cfb485164472"
+
+[[mod]]
+id = "copy-mode"
+source = "shreshthkapai/herdr-copy-mode"
+path = "copy-mode/mods/copy-mode"
+commit = "b1ceda7503bf470b86b5288a27e0d33a0f397c7e"
+
+[[mod]]
+id = "file-editor"
+source = "stefanoginella/herdr-powertools"
+path = "packages/file-editor/mods/file-editor"
+commit = "6c21a68cd914c7f85ecd2b9fc0cd313e65e22637"
+
+[[mod]]
+id = "git-diff"
+source = "markoc1120/herdr-workflow"
+path = "mods/git-diff"
+commit = "bcc4a9e66e4f5d7ca9672cf89344cfb485164472"
+
+[[mod]]
+id = "git-panel"
+source = "stefanoginella/herdr-powertools"
+path = "packages/git-panel/mods/git-panel"
+commit = "844818ad5dbaaf352c8fc656411520d663671036"
+
+[[mod]]
+id = "herdr-compass"
+source = "markoc1120/herdr-compass"
+path = "mods/herdr-compass"
+commit = "7a520552e0656898b13fe8d88278e3753580c789"
+
+[[mod]]
+id = "machine-stats"
+source = "stefanoginella/herdr-powertools"
+path = "packages/machine-stats/mods/machine-stats"
+commit = "abf73c8adbd834c871ad755ed459b03a5f08cbf5"
+
+[[mod]]
+id = "mark-agents-unread"
+source = "stefanoginella/herdr-powertools"
+path = "packages/mark-agents-unread/mods/mark-agents-unread"
+commit = "b066c8446aa4d31499332c1bfac23ab210e624b0"
+
+[[mod]]
+id = "usage-window"
+source = "markoc1120/herdr-workflow"
+path = "mods/usage-window"
+commit = "bcc4a9e66e4f5d7ca9672cf89344cfb485164472"
+
+[[mod]]
+id = "workflow-tabs"
+source = "markoc1120/herdr-workflow"
+path = "mods/workflow-tabs"
+commit = "bcc4a9e66e4f5d7ca9672cf89344cfb485164472"

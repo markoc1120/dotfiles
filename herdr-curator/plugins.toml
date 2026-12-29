@@ -1,0 +1,23 @@
+[[plugin]]
+source = "builtin"
+mods = ["curator"]
+
+[[plugin]]
+source = "markoc1120/herdr-workflow"
+mods = ["workflow-tabs", "confirm-close-pane", "usage-window", "git-diff"]
+
+[[plugin]]
+source = "markoc1120/herdr-compass"
+mods = ["herdr-compass"]
+
+[[plugin]]
+source = "stefanoginella/herdr-powertools"
+mods = ["git-panel", "machine-stats", "mark-agents-unread", "file-editor"]
+
+[[plugin]]
+source = "senna-lang/herdr-agent-usage"
+mods = ["agent-usage"]
+
+[[plugin]]
+source = "shreshthkapai/herdr-copy-mode"
+mods = ["copy-mode"]

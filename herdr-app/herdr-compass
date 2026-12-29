@@ -1,4 +1,0 @@
-#!/bin/sh
-set -eu
-launcher=$(realpath -e -- "$0")
-exec python3 -B "${launcher%/*}/compass/cli.py" "$@"
