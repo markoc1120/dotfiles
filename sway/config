@@ -195,8 +195,8 @@ bindsym $mod+BackSpace exec sh "${XDG_CONFIG_HOME:-$HOME/.config}/sway/scripts/p
     bindsym --locked XF86AudioRaiseVolume exec pactl set-sink-volume \@DEFAULT_SINK@ +1%
     bindsym --locked XF86AudioMicMute exec pactl set-source-mute \@DEFAULT_SOURCE@ toggle
     # Special keys to adjust brightness via brightnessctl
-    bindsym --locked XF86MonBrightnessDown exec brightnessctl set 1%-
-    bindsym --locked XF86MonBrightnessUp exec brightnessctl set 1%+
+    bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
+    bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
      
     bindsym $mod+Print exec grim ~/Pictures/$(date +'%s_grim.png')
     bindsym $mod+Alt+Print exec grim -g "$(slurp)" ~/Pictures/$(date +'%s_grim.png')
