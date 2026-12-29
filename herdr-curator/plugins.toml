@@ -16,7 +16,9 @@ mods = ["git-panel", "mark-agents-unread"]
 
 [[plugin]]
 source = "senna-lang/herdr-agent-usage"
+ref = "v*"
 mods = ["agent-usage"]
+download = { usagebar-linux = "https://github.com/senna-lang/herdr-agent-usage/releases/download/{ref}/usagebar-linux-amd64" }
 
 [[plugin]]
 source = "shreshthkapai/herdr-copy-mode"
@@ -24,6 +26,6 @@ mods = ["copy-mode"]
 
 [[plugin]]
 source = "ChmaraX/herdr-nvim"
-ref = "v1.4.0"
+ref = "v*"
 mods = ["herdr-nvim", "herdr-nvim-header"]
-install = "sh install.sh --app --version v1.4.0"
+install = "sh install.sh --app --version {ref}"

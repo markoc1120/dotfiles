@@ -68,16 +68,13 @@ done
 #############
 
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
-curator=524b680265
+curator=8ed0edc2df
 export HERDR_APP_HOME=${HERDR_APP_HOME:-$XDG_CONFIG_HOME/herdr-app}
-config=$DOTFILES/herdr-app
-mods=$HERDR_APP_HOME/mods
-layouts=$HERDR_APP_HOME/layouts
 for bin in herdr-app omp jq rtk python3 git; do
     command -v "$bin" >/dev/null || { echo "Required: $bin" >&2; exit 1; }
 done
-[[ -f $layouts/main.json ]] || { echo 'Open Herdr App once to initialize its profile.' >&2; exit 1; }
 command -v herdr-curator >/dev/null || command -v cargo >/dev/null || { echo 'Required: cargo, to install herdr-curator' >&2; exit 1; }
+herdr-app status >/dev/null 2>&1 || { echo 'Open Herdr App first.' >&2; exit 1; }
 
 for i in "${!targets[@]}"; do
     force_link "${sources[i]}" "${targets[i]}" "$DOTFILES"
@@ -87,97 +84,15 @@ done
 command -v herdr-curator >/dev/null ||
     cargo install --locked --git https://github.com/markoc1120/herdr-curator --rev "$curator"
 herdr-curator sync
-force_link "$mods/herdr-compass/herdr-compass" "$HOME/.local/bin/herdr-compass" "$DOTFILES"
 
-# usagebar's own installer builds it with Go and adds mods we do not use, so take only its program.
-usagebar=$mods/agent-usage/usagebar-linux
-if [[ ! -x $usagebar && -d ${usagebar%/*} && $(uname -sm) == 'Linux x86_64' ]] && ! command -v usagebar >/dev/null; then
-    curl -fsSL -o "$usagebar.new" https://github.com/senna-lang/herdr-agent-usage/releases/download/v0.5.33/usagebar-linux-amd64
-    echo "42ee7e9377c69b3d7955e6170047f8fa1f5a96ee04bed1944bf63425a90a6554  $usagebar.new" | sha256sum --check --quiet
-    chmod +x "$usagebar.new"
-    mv "$usagebar.new" "$usagebar"
-fi
-
-missing=()
-for mod in workflow-tabs confirm-close-pane usage-window git-diff herdr-compass git-panel agent-usage mark-agents-unread copy-mode herdr-nvim; do
-    [[ -f $mods/$mod/main.js ]] || missing+=("$mod")
-done
-[[ -x $usagebar ]] || command -v usagebar >/dev/null || missing+=(usagebar)
-if ((${#missing[@]})); then
-    printf 'Herdr prerequisites missing: %s\n' "${missing[*]}" >&2
-    exit 1
-fi
-
-work=$(mktemp -d "$HERDR_APP_HOME/.setup.XXXXXXXX")
-trap 'rm -rf -- "$work"' EXIT
-shared=$HERDR_APP_HOME/shared.json
+# Herdr writes to both files, so they are copies, not links. Other shortcuts stay.
 keys=$HERDR_APP_HOME/keys.json
-online=
-active=main
-if status=$(herdr-app status 2>/dev/null); then
-    online=1
-    active=$(jq -er .layout <<< "$status")
-elif [[ -f $shared ]]; then
-    active=$(jq -er '.layout // "main"' "$shared")
-fi
-layout=$active
-base=$layouts/$active.json
-spaces=sheet-side
-[[ ! -f $mods/spaces-sidebar/main.js ]] || spaces=spaces-sidebar
-if [[ $active == main || ! -f $base ]] ||
-   ! jq -e 'any(.. | objects; .id? == "tabs" and (.content.mod | IN("sheet-tabs", "workflow-tabs")))' "$base" >/dev/null; then
-    layout=workflow
-    base=$layouts/workflow.json
-    [[ -f $base ]] || base=$layouts/main.json
-fi
-jq -e --arg spaces "$spaces" -f "$config/workflow-layout.jq" "$base" > "$work/layout.json"
-
-# Keep unrelated keys and let the workflow own only the bindings it declares.
-jq -en --arg scope "layout:$layout" \
-    --slurpfile current "$([[ -f $keys ]] && echo "$keys" || echo /dev/null)" \
-    --slurpfile managed "$config/workflow-keys.json" '
-    ($current[0] // {}) as $user | $managed[0] as $ours
-    | [($ours.layout + $ours.global | keys[]) as $key | select($user.terminal[$key] != null) | $key] as $conflicts
-    | if $conflicts != [] then error("Herdr terminal bindings take precedence: \($conflicts | join(", "))") else . end
-    | $user
-    | .global = ((.global // {}) + $ours.global)
-    | .[$scope] = ((.[$scope] // {}) + $ours.layout)
-' > "$work/keys.json"
-jq -en --arg binary "$mods/agent-usage/usagebar" --arg dir "$XDG_CONFIG_HOME/agent-usage" \
-    --slurpfile local "$([[ -f $mods/agent-usage/local.json ]] && echo "$mods/agent-usage/local.json" || echo /dev/null)" '
-    {configDir: $dir} + ($local[0] // {}) + {binary: $binary}
-' > "$work/usage.json"
-if [[ -z $online && $layout != "$active" ]]; then
-    jq -en --arg layout "$layout" --slurpfile saved "$([[ -f $shared ]] && echo "$shared" || echo /dev/null)" \
-        '($saved[0] // {}) + {layout: $layout}' > "$work/shared.json"
-fi
-
-write_config() {
-    local source=$1 dest=$2
-    if [[ -f $dest ]] && cmp -s -- "$source" "$dest"; then return 0; fi
-    cp -p -- "$source" "$work/config"
-    mv -T -- "$work/config" "$dest"
-}
-
-write_config "$config/usagebar.sh" "$mods/agent-usage/usagebar"
-write_config "$work/usage.json" "$mods/agent-usage/local.json"
-
-previous_tabs=$(jq -r '.. | objects | select(.id? == "tabs") | .content.mod' "$base")
-if [[ $previous_tabs != workflow-tabs ]]; then
-    for file in "$HERDR_APP_HOME/data/$previous_tabs"/store*.json; do
-        dest=$HERDR_APP_HOME/data/workflow-tabs/${file##*/}
-        [[ ! -e $dest && ! -L $dest ]] && jq -e 'has("panels")' "$file" >/dev/null || continue
-        mkdir -p -- "${dest%/*}"
-        write_config "$file" "$dest"
-    done
-fi
-write_config "$work/layout.json" "$layouts/$layout.json"
-write_config "$work/keys.json" "$keys"
-if [[ -f $work/shared.json ]]; then
-    write_config "$work/shared.json" "$shared"
-elif [[ $layout != "$active" ]]; then
-    herdr-app do layout.switch --name "$layout" >/dev/null
-fi
+jq --slurpfile ours "$DOTFILES/herdr-app/keys.json" '.global += $ours[0]' "$keys" > "$keys.new"
+mv -T -- "$keys.new" "$keys"
+layout=$HERDR_APP_HOME/layouts/main-copy.json
+cp -- "$DOTFILES/herdr-app/main-copy.json" "$layout.new"
+mv -T -- "$layout.new" "$layout"
+herdr-app do layout.switch --name main-copy >/dev/null
 
 #######
 # omp #

@@ -4,6 +4,9 @@ source = "senna-lang/herdr-agent-usage"
 path = "app/mods/agent-usage"
 commit = "0f42163467ff80f463e4596ef536ecc673f7a331"
 
+[mod.download]
+usagebar-linux = "42ee7e9377c69b3d7955e6170047f8fa1f5a96ee04bed1944bf63425a90a6554"
+
 [[mod]]
 id = "confirm-close-pane"
 source = "markoc1120/herdr-workflow"
@@ -62,7 +65,7 @@ commit = "844818ad5dbaaf352c8fc656411520d663671036"
 id = "usage-window"
 source = "markoc1120/herdr-workflow"
 path = "mods/usage-window"
-commit = "bcc4a9e66e4f5d7ca9672cf89344cfb485164472"
+commit = "39208ebd5adbc7eb13c5ee063550a91f7df64f2d"
 
 [[mod]]
 id = "workflow-tabs"
