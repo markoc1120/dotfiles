@@ -91,7 +91,7 @@ force_link "$mods/herdr-compass/herdr-compass" "$HOME/.local/bin/herdr-compass" 
 
 # herdr-nvim and usagebar have installers of their own.
 missing=()
-for mod in workflow-tabs confirm-close-pane usage-window git-diff herdr-compass git-panel agent-usage machine-stats mark-agents-unread copy-mode herdr-nvim; do
+for mod in workflow-tabs confirm-close-pane usage-window git-diff herdr-compass git-panel agent-usage mark-agents-unread copy-mode herdr-nvim; do
     [[ -f $mods/$mod/main.js ]] || missing+=("$mod")
 done
 [[ -x $mods/agent-usage/usagebar-linux ]] || command -v usagebar >/dev/null || missing+=(usagebar)

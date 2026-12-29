@@ -12,7 +12,7 @@ mods = ["herdr-compass"]
 
 [[plugin]]
 source = "stefanoginella/herdr-powertools"
-mods = ["git-panel", "machine-stats", "mark-agents-unread", "file-editor"]
+mods = ["git-panel", "mark-agents-unread"]
 
 [[plugin]]
 source = "senna-lang/herdr-agent-usage"
